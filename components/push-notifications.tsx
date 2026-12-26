@@ -17,7 +17,9 @@ export default function PushNotifications({ businessId }: { businessId: string }
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") throw new Error("Please allow notifications in your browser settings.");
-      const registration = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      const registration = await navigator.serviceWorker.ready;
+      if (!registration.active) throw new Error("OrderLink notification service is still starting. Please wait a few seconds and try again.");
       const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource });
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
