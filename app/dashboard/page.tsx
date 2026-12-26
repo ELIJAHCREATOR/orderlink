@@ -30,7 +30,13 @@ export default async function DashboardPage() {
         <div className="mt-8 rounded-3xl border border-[#EDE3D8] bg-white p-6">
           <h2 className="text-xl font-black text-[#25221F]">Your business</h2>
           {error ? (
-            <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">The business database is not ready yet. Please complete the database setup step.</p>
+            <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="font-semibold">We found a problem loading your business record.</p>
+              <p className="mt-1">Error code: {error.code || "Not provided"}</p>
+              <p className="mt-1 break-words">Message: {error.message}</p>
+              {error.details ? <p className="mt-1 break-words">Details: {error.details}</p> : null}
+              {error.hint ? <p className="mt-1 break-words">Hint: {error.hint}</p> : null}
+            </div>
           ) : businesses?.length ? (
             <div className="mt-4 space-y-3">
               {businesses.map((business) => (
@@ -42,7 +48,7 @@ export default async function DashboardPage() {
               ))}
             </div>
           ) : (
-            <p className="mt-3 text-sm text-[#746B62]">Your account is signed in. Your business profile will appear here after the database setup is complete.</p>
+            <p className="mt-3 text-sm text-[#746B62]">Your account is signed in, but no business record is linked to this account yet.</p>
           )}
         </div>
 
