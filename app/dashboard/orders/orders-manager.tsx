@@ -14,10 +14,10 @@ type Order = {
   created_at: string;
 };
 
-const money = (amount: number) => "₦" + Number(amount).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (amount: number, currency: string) => new Intl.NumberFormat(undefined, { style: "currency", currency: currency || "NGN", maximumFractionDigits: 2 }).format(Number(amount) || 0);
 const statuses = ["pending", "confirmed", "preparing", "completed", "cancelled"] as const;
 
-export default function OrdersManager({ initialOrders }: { initialOrders: Order[] }) {
+export default function OrdersManager({ initialOrders, currency }: { initialOrders: Order[]; currency: string }) {
   const [orders, setOrders] = useState(initialOrders);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState("");
@@ -35,11 +35,11 @@ export default function OrdersManager({ initialOrders }: { initialOrders: Order[
     {orders.map(order => <article key={order.id} className="rounded-3xl border border-[#EDE3D8] bg-white p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><p className="text-xs font-bold uppercase tracking-widest text-[#E96B2C]">Order #{order.id.slice(0,8)}</p><h2 className="mt-1 text-lg font-black">{order.customer_name}</h2><p className="text-sm text-[#746B62]">{order.customer_phone}</p></div>
-        <div className="text-right"><p className="text-lg font-black">{money(Number(order.total))}</p><p className="text-xs text-[#8B8177]">{new Date(order.created_at).toLocaleString()}</p></div>
+        <div className="text-right"><p className="text-lg font-black">{money(Number(order.total), currency)}</p><p className="text-xs text-[#8B8177]">{new Date(order.created_at).toLocaleString()}</p></div>
       </div>
       <div className="mt-4 rounded-2xl bg-[#FFF9F0] p-4">
         <p className="text-xs font-black uppercase tracking-wider text-[#8B8177]">Items</p>
-        <div className="mt-2 space-y-2">{(Array.isArray(order.items) ? order.items : []).map((item, index) => <div key={index} className="flex justify-between gap-3 text-sm"><span>{item.name} × {item.quantity}</span><span className="font-bold">{money(Number(item.line_total))}</span></div>)}</div>
+        <div className="mt-2 space-y-2">{(Array.isArray(order.items) ? order.items : []).map((item, index) => <div key={index} className="flex justify-between gap-3 text-sm"><span>{item.name} × {item.quantity}</span><span className="font-bold">{money(Number(item.line_total), currency)}</span></div>)}</div>
         {order.delivery_address ? <p className="mt-3 border-t border-[#EDE3D8] pt-3 text-sm"><span className="font-bold">Delivery / pickup:</span> {order.delivery_address}</p> : null}
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
