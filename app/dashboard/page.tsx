@@ -7,6 +7,7 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
 
   const { data: businesses, error } = await supabase
     .from("businesses")
@@ -19,7 +20,7 @@ export default async function DashboardPage() {
       <header className="border-b border-[#EDE3D8] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <Link href="/" className="text-2xl font-black tracking-tight">order<span className="text-[#E96B2C]">link</span></Link>
-          <SignOutButton />
+          <div className="flex items-center gap-3">{profile?.role === "admin" ? <Link href="/admin" className="rounded-full bg-[#2D2925] px-4 py-2.5 text-sm font-bold text-white">Admin centre ↗</Link> : null}<SignOutButton /></div>
         </div>
       </header>
       <section className="mx-auto max-w-6xl px-5 py-8 sm:py-10">
