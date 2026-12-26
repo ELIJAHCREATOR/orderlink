@@ -4,12 +4,14 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { AFRICAN_COUNTRIES, currencyForCountry } from "@/lib/currency";
 
 export default function SignupPage() {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [phone, setPhone] = useState("");
+  const [country, setCountry] = useState("Nigeria");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -28,7 +30,7 @@ export default function SignupPage() {
         email,
         password,
         options: {
-          data: { full_name: fullName, business_name: businessName, phone },
+          data: { full_name: fullName, business_name: businessName, phone, country, currency: currencyForCountry(country) },
           emailRedirectTo: window.location.origin + "/dashboard",
         },
       });
@@ -62,6 +64,12 @@ export default function SignupPage() {
             </label>
             <label className="block text-sm font-bold text-[#38332E]">Business name
               <input required value={businessName} onChange={e => setBusinessName(e.target.value)} className="mt-2 w-full rounded-xl border border-[#E6DDD3] px-4 py-3 font-normal outline-none focus:border-[#E96B2C]" placeholder="e.g. Ama's Kitchen" />
+            </label>
+            <label className="block text-sm font-bold text-[#38332E]">Country
+              <select required value={country} onChange={e => setCountry(e.target.value)} className="mt-2 w-full rounded-xl border border-[#E6DDD3] bg-white px-4 py-3 font-normal outline-none focus:border-[#E96B2C]">
+                {AFRICAN_COUNTRIES.map(([name, currency]) => <option key={name} value={name}>{name} ({currency})</option>)}
+              </select>
+              <span className="mt-1 block text-xs font-normal text-[#8A8178]">Your shop will automatically use {currencyForCountry(country)}.</span>
             </label>
             <label className="block text-sm font-bold text-[#38332E]">WhatsApp number
               <input required value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" className="mt-2 w-full rounded-xl border border-[#E6DDD3] px-4 py-3 font-normal outline-none focus:border-[#E96B2C]" placeholder="Include country code" />
