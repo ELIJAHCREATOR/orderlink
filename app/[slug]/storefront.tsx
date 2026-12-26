@@ -55,10 +55,15 @@ export default function Storefront({ business, products, loadError }: { business
     setCheckoutError("");
     const lines = cartItems.map(p => "- " + p.name + " x" + cart[p.id] + " — " + money(Number(p.price) * cart[p.id])).join("\n");
     const message = "Hello " + business.name + "! I'd like to place an order:\n\n" + lines + "\n\nTotal: " + money(total) + "\nName: " + customerName.trim() + "\nPhone: " + phone.trim() + "\nDelivery address / pickup: " + address.trim();
-    const destination = (business.whatsapp_number || business.phone || "").replace(/[^0-9]/g, "");
-    const url = destination
-      ? "https://wa.me/" + destination + "?text=" + encodeURIComponent(message)
-      : "https://wa.me/?text=" + encodeURIComponent(message);
+    const rawDestination = (business.whatsapp_number || business.phone || "").trim();
+    let destination = rawDestination.replace(/[^0-9]/g, "");
+    if (destination.startsWith("00")) destination = destination.slice(2);
+    if (destination.startsWith("0") || destination.length < 8 || destination.length > 15) {
+      setCheckoutError("This shop has not set a valid WhatsApp number with country code. Please contact the business owner.");
+      setSubmitting(false);
+      return;
+    }
+    const url = "https://wa.me/" + destination + "?text=" + encodeURIComponent(message);
     try {
       const supabase = createClient();
       const { error } = await supabase.from("orders").insert({
