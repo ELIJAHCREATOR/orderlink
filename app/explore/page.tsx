@@ -20,6 +20,35 @@ export default function ExplorePage() {
   const [kind, setKind] = useState<"all" | "food" | "products">("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [locationLoaded, setLocationLoaded] = useState(false);
+
+  // Remember the customer's last selected delivery location on this device.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("orderlink-customer-location");
+      if (saved) {
+        const parsed = JSON.parse(saved) as { country?: string; city?: string; area?: string };
+        setCountry(parsed.country || "");
+        setCity(parsed.city || "");
+        setArea(parsed.area || "");
+      }
+    } catch {
+      localStorage.removeItem("orderlink-customer-location");
+    }
+    setLocationLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!locationLoaded) return;
+    localStorage.setItem("orderlink-customer-location", JSON.stringify({ country, city, area }));
+  }, [country, city, area, locationLoaded]);
+
+  function clearLocation() {
+    setCountry("");
+    setCity("");
+    setArea("");
+    localStorage.removeItem("orderlink-customer-location");
+  }
 
   useEffect(() => {
     const load = async () => {
@@ -57,7 +86,7 @@ export default function ExplorePage() {
     <section className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
       <p className="text-xs font-black tracking-[.18em] text-[#E96B2C]">ORDERLINK MARKETPLACE</p>
       <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Find shops around you.</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-[#746B62]">Food and groceries are shown only when a shop serves your city and delivery area. Other products can be discovered across your country.</p>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-[#746B62]">Choose your country to browse shops nationwide. Add your city and delivery area to find food and grocery businesses that serve you. Other products remain available across your country.</p>
 
       <div className="mt-8 rounded-3xl border border-[#EDE3D8] bg-white p-5 shadow-sm sm:p-6">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -75,7 +104,8 @@ export default function ExplorePage() {
             <span className="mt-1 block text-xs font-normal text-[#8B8177]">Enter the area where you want the food delivered.</span>
           </label>
         </div>
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-[#8B8177]">Your location is saved on this device so you do not have to enter it every time.</p><button type="button" onClick={clearLocation} className="text-xs font-bold text-[#D95D22] underline underline-offset-4">Change / clear location</button></div>
+      <div className="mt-5 flex flex-wrap gap-2">
           {([{id:"all",label:"All shops"},{id:"food",label:"Food & groceries"},{id:"products",label:"Other products"}] as const).map(tab => <button key={tab.id} onClick={() => setKind(tab.id)} className={"rounded-full px-4 py-2.5 text-sm font-bold " + (kind === tab.id ? "bg-[#2D2925] text-white" : "bg-[#FFF3E9] text-[#746B62]")}>{tab.label}</button>)}
         </div>
       </div>
@@ -84,8 +114,8 @@ export default function ExplorePage() {
         <div><h2 className="text-2xl font-black">Shops available to you</h2><p className="mt-1 text-sm text-[#746B62]">{visible.length} matching {visible.length === 1 ? "shop" : "shops"}</p></div>
         <MapPin className="text-[#E96B2C]" size={22}/>
       </div>
-      {!country ? <p className="mt-5 rounded-2xl border border-dashed border-[#DCCFC2] bg-white p-8 text-center text-sm text-[#746B62]">Choose your country, city and neighbourhood to find shops that serve your area.</p>
-      : loading ? <p className="mt-5 rounded-2xl bg-white p-8 text-center text-sm text-[#746B62]">Loading shops…</p>
+      {!locationLoaded || loading ? <p className="mt-5 rounded-2xl bg-white p-8 text-center text-sm text-[#746B62]">Loading shops…</p>
+      : !country ? <p className="mt-5 rounded-2xl border border-dashed border-[#DCCFC2] bg-white p-8 text-center text-sm text-[#746B62]">Choose your country to discover shops. Add your city and delivery area to see food and grocery businesses nearby.</p>
       : error ? <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-5 text-sm text-amber-900">{error}</p>
       : visible.length ? <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visible.map(shop => <article key={shop.id} className="rounded-3xl border border-[#EDE3D8] bg-white p-5">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF1E6] text-[#E96B2C]"><Store size={21}/></div>
