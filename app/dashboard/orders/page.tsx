@@ -11,7 +11,7 @@ export default async function OrdersPage() {
   if (!user) redirect("/login");
 
   const { data: businesses, error: businessError } = await supabase
-    .from("businesses").select("id,name").eq("owner_id", user.id).order("created_at", { ascending: true });
+    .from("businesses").select("id,name,currency").eq("owner_id", user.id).order("created_at", { ascending: true });
   const business = businesses?.[0];
   let orders: any[] = [];
   let orderError = businessError?.message || "";
@@ -35,7 +35,7 @@ export default async function OrdersPage() {
       <p className="mt-2 text-sm text-[#746B62]">Review incoming orders and update their progress.</p>
       {!business ? <p className="mt-6 rounded-xl bg-white p-4 text-sm text-[#746B62]">No business is linked to this account yet.</p>
         : orderError ? <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Could not load orders: {orderError}</p>
-        : <div className="mt-7"><OrdersManager initialOrders={orders}/></div>}
+        : <div className="mt-7"><OrdersManager initialOrders={orders} currency={business.currency || "NGN"}/></div>}
     </section>
   </main>;
 }
