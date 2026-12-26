@@ -12,6 +12,8 @@ type Business = {
   whatsapp_number: string | null;
   description: string | null;
   address: string | null;
+  country: string | null;
+  currency: string;
 };
 type Product = {
   id: string;
@@ -23,7 +25,7 @@ type Product = {
   is_available: boolean;
 };
 
-const money = (amount: number) => "₦" + Number(amount).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (amount: number, currency: string) => new Intl.NumberFormat(undefined, { style: "currency", currency: currency || "NGN", maximumFractionDigits: 2 }).format(Number(amount) || 0);
 
 export default function Storefront({ business, products, loadError }: { business: Business; products: Product[]; loadError: string }) {
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -53,8 +55,8 @@ export default function Storefront({ business, products, loadError }: { business
     if (!customerName.trim() || !phone.trim() || !address.trim() || cartItems.length === 0 || submitting) return;
     setSubmitting(true);
     setCheckoutError("");
-    const lines = cartItems.map(p => "- " + p.name + " x" + cart[p.id] + " — " + money(Number(p.price) * cart[p.id])).join("\n");
-    const message = "Hello " + business.name + "! I'd like to place an order:\n\n" + lines + "\n\nTotal: " + money(total) + "\nName: " + customerName.trim() + "\nPhone: " + phone.trim() + "\nDelivery address / pickup: " + address.trim();
+    const lines = cartItems.map(p => "- " + p.name + " x" + cart[p.id] + " — " + money(Number(p.price) * cart[p.id], business.currency)).join("\n");
+    const message = "Hello " + business.name + "! I'd like to place an order:\n\n" + lines + "\n\nTotal: " + money(total, business.currency) + "\nName: " + customerName.trim() + "\nPhone: " + phone.trim() + "\nDelivery address / pickup: " + address.trim();
     const rawDestination = (business.whatsapp_number || business.phone || "").trim();
     let destination = rawDestination.replace(/[^0-9]/g, "");
     if (destination.startsWith("00")) destination = destination.slice(2);
@@ -114,7 +116,7 @@ export default function Storefront({ business, products, loadError }: { business
               {product.category ? <p className="text-[10px] font-black uppercase tracking-widest text-[#E96B2C]">{product.category}</p> : null}
               <h3 className="mt-1 text-sm font-black sm:text-base">{product.name}</h3>
               {product.description ? <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#746B62]">{product.description}</p> : null}
-              <div className="mt-3 flex items-center justify-between gap-2"><span className="text-sm font-black sm:text-base">{money(Number(product.price))}</span><button onClick={() => changeQuantity(product.id, 1)} aria-label={"Add " + product.name} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E96B2C] text-white"><Plus size={17}/></button></div>
+              <div className="mt-3 flex items-center justify-between gap-2"><span className="text-sm font-black sm:text-base">{money(Number(product.price), business.currency)}</span><button onClick={() => changeQuantity(product.id, 1)} aria-label={"Add " + product.name} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E96B2C] text-white"><Plus size={17}/></button></div>
               {cart[product.id] ? <p className="mt-2 text-xs font-bold text-[#E96B2C]">{cart[product.id]} in your order</p> : null}
             </div>
           </article>)}
@@ -126,7 +128,7 @@ export default function Storefront({ business, products, loadError }: { business
 
     {showCart ? <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={() => setShowCart(false)}><div className="flex h-full w-full max-w-md flex-col bg-[#FFF9F0] shadow-2xl" onClick={e => e.stopPropagation()}>
       <div className="flex items-center justify-between border-b border-[#EDE3D8] bg-white p-5"><div><p className="text-xs font-bold uppercase tracking-widest text-[#E96B2C]">{business.name}</p><h2 className="text-xl font-black">Your order</h2></div><button onClick={() => setShowCart(false)} className="rounded-full bg-[#FFF9F0] p-2" aria-label="Close cart"><X size={19}/></button></div>
-      <div className="flex-1 overflow-y-auto p-5">{cartItems.length === 0 ? <div className="py-16 text-center"><ShoppingBag className="mx-auto text-[#E96B2C]" size={35}/><p className="mt-4 font-black">Your order is empty</p><p className="mt-1 text-sm text-[#746B62]">Add something from the shop.</p></div> : <div className="space-y-4">{cartItems.map(item => <div key={item.id} className="flex items-center gap-3 rounded-2xl border border-[#EDE3D8] bg-white p-3">{item.image_url ? <img src={item.image_url} alt="" className="h-14 w-14 rounded-xl object-cover"/> : <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#F7EFE6] text-2xl">🛍️</span>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-black">{item.name}</p><p className="text-xs text-[#746B62]">{money(Number(item.price))}</p></div><div className="flex items-center gap-2"><button onClick={() => changeQuantity(item.id, -1)} className="rounded-full border border-[#EDE3D8] p-1.5"><Minus size={13}/></button><span className="w-4 text-center text-sm font-bold">{cart[item.id]}</span><button onClick={() => changeQuantity(item.id, 1)} className="rounded-full bg-[#E96B2C] p-1.5 text-white"><Plus size={13}/></button></div></div>)}</div>}
+      <div className="flex-1 overflow-y-auto p-5">{cartItems.length === 0 ? <div className="py-16 text-center"><ShoppingBag className="mx-auto text-[#E96B2C]" size={35}/><p className="mt-4 font-black">Your order is empty</p><p className="mt-1 text-sm text-[#746B62]">Add something from the shop.</p></div> : <div className="space-y-4">{cartItems.map(item => <div key={item.id} className="flex items-center gap-3 rounded-2xl border border-[#EDE3D8] bg-white p-3">{item.image_url ? <img src={item.image_url} alt="" className="h-14 w-14 rounded-xl object-cover"/> : <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#F7EFE6] text-2xl">🛍️</span>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-black">{item.name}</p><p className="text-xs text-[#746B62]">{money(Number(item.price), business.currency)}</p></div><div className="flex items-center gap-2"><button onClick={() => changeQuantity(item.id, -1)} className="rounded-full border border-[#EDE3D8] p-1.5"><Minus size={13}/></button><span className="w-4 text-center text-sm font-bold">{cart[item.id]}</span><button onClick={() => changeQuantity(item.id, 1)} className="rounded-full bg-[#E96B2C] p-1.5 text-white"><Plus size={13}/></button></div></div>)}</div>}
         {cartItems.length > 0 ? <div className="mt-6 border-t border-[#EDE3D8] pt-4"><div className="flex justify-between text-sm font-bold"><span>Subtotal</span><span>{money(total)}</span></div><p className="mt-1 text-xs text-[#746B62]">Delivery fee, if any, is confirmed by the business.</p><div className="mt-6 space-y-3"><p className="text-sm font-black">Your details</p><input value={customerName} onChange={e => setCustomerName(e.target.value)} placeholder="Your name" className="w-full rounded-xl border border-[#E6DDD3] bg-white px-4 py-3 text-sm outline-none focus:border-[#E96B2C]"/><input value={phone} onChange={e => setPhone(e.target.value)} placeholder="WhatsApp / phone number" className="w-full rounded-xl border border-[#E6DDD3] bg-white px-4 py-3 text-sm outline-none focus:border-[#E96B2C]"/><textarea value={address} onChange={e => setAddress(e.target.value)} placeholder="Delivery address or pickup instructions" rows={3} className="w-full resize-none rounded-xl border border-[#E6DDD3] bg-white px-4 py-3 text-sm outline-none focus:border-[#E96B2C]"/></div></div> : null}
       </div>
       {cartItems.length > 0 ? <div className="border-t border-[#EDE3D8] bg-white p-5">{checkoutError ? <p role="alert" className="mb-3 rounded-xl bg-red-50 p-3 text-xs text-red-700">{checkoutError}</p> : null}<button onClick={checkout} disabled={!customerName.trim() || !phone.trim() || !address.trim() || submitting} className="w-full rounded-full bg-[#25D366] py-4 text-sm font-black text-[#073B20] shadow-sm transition hover:bg-[#1FBD5B] disabled:cursor-not-allowed disabled:opacity-40">{submitting ? "Saving your order..." : "Continue to WhatsApp · " + money(total)}</button><p className="mt-2 text-center text-[11px] text-[#746B62]">Your order is saved and opens in WhatsApp for confirmation.</p></div> : null}
