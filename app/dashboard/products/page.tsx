@@ -10,7 +10,7 @@ export default async function ProductsPage() {
 
   const { data: businesses, error: businessError } = await supabase
     .from("businesses")
-    .select("id,name")
+    .select("id,name,currency")
     .eq("owner_id", user.id)
     .order("created_at", { ascending: true });
 
@@ -52,7 +52,7 @@ export default async function ProductsPage() {
               <p className="mt-1 text-lg font-black text-[#25221F]">{business.name}</p>
             </div>
             {productError ? <p className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Products database permission issue: {productError}</p> : null}
-            <ProductsManager businessId={business.id} initialProducts={products} />
+            <ProductsManager businessId={business.id} currency={business.currency || "NGN"} initialProducts={products} />
           </div>
         )}
       </section>
