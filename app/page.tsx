@@ -46,10 +46,10 @@ export default function Home() {
     <header className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
         <a href="#" className="flex items-center gap-2.5"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange text-white"><ShoppingBag size={21}/></span><span className="text-xl font-black tracking-tight">order<span className="text-orange">link</span></span></a>
-        <nav className="hidden items-center gap-8 text-sm font-semibold text-[#625B54] md:flex"><a href="#shop" className="hover:text-orange">Explore shop</a><a href="#how" className="hover:text-orange">How it works</a><a href="#business" className="hover:text-orange">For businesses</a></nav>
+        <nav className="hidden items-center gap-8 text-sm font-semibold text-[#625B54] md:flex"><a href="/explore" className="hover:text-orange">Find nearby shops</a><a href="#shop" className="hover:text-orange">Demo shop</a><a href="#how" className="hover:text-orange">How it works</a><a href="#business" className="hover:text-orange">For businesses</a></nav>
         <div className="flex items-center gap-2"><button onClick={() => setShowCart(true)} className="relative flex items-center gap-2 rounded-full bg-[#2D2925] px-4 py-2.5 text-sm font-bold text-white hover:bg-orange"><ShoppingBag size={17}/><span className="hidden sm:inline">Your order</span><span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-orange px-1 text-[11px]">{totalItems}</span></button><button className="rounded-full p-2 md:hidden" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle menu"><Menu size={21}/></button></div>
       </div>
-      {mobileMenu && <div className="border-t border-line px-5 py-4 text-sm font-semibold"><a className="block py-2" href="#shop">Explore shop</a><a className="block py-2" href="#how">How it works</a><a className="block py-2" href="#business">For businesses</a></div>}
+      {mobileMenu && <div className="border-t border-line px-5 py-4 text-sm font-semibold"><a className="block py-2" href="/explore">Find nearby shops</a><a className="block py-2" href="#shop">Demo shop</a><a className="block py-2" href="#how">How it works</a><a className="block py-2" href="#business">For businesses</a></div>}
     </header>
 
     <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.05fr_.95fr] md:px-8 md:pb-24 md:pt-20">
