@@ -34,7 +34,7 @@ export default function SignupPage() {
         password,
         options: {
           data: { full_name: fullName, business_name: businessName, phone, country, currency: currencyForCountry(country), city, service_areas: serviceAreas.split(",").map((area) => area.trim()).filter(Boolean), business_type: businessType },
-          emailRedirectTo: window.location.origin + "/dashboard",
+          emailRedirectTo: window.location.origin + "/auth/callback?next=/dashboard",
         },
       });
 
