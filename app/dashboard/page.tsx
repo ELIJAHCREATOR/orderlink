@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import SignOutButton from "./sign-out-button";
+import LocationSettings from "./location-settings";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -11,7 +12,7 @@ export default async function DashboardPage() {
 
   const { data: businesses, error } = await supabase
     .from("businesses")
-    .select("id,name,slug,phone,country,currency,created_at")
+    .select("id,name,slug,phone,country,currency,city,service_areas,business_type,created_at")
     .eq("owner_id", user.id)
     .order("created_at", { ascending: true });
 
@@ -50,6 +51,7 @@ export default async function DashboardPage() {
                     <p className="mt-1 text-sm text-[#746B62]">{business.phone || "No phone number added"}</p><p className="mt-1 text-xs font-semibold text-[#8B8177]">{business.country || "Country not set"} · {business.currency || "NGN"}</p>
                     <a href={(process.env.NEXT_PUBLIC_SITE_URL || "https://orderlink-jdw2.onrender.com") + "/" + business.slug} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-bold text-[#073B20] hover:bg-[#1FBD5B]">Open your shop ↗</a>
                     <p className="mt-2 break-all text-xs text-[#8B8177]">{(process.env.NEXT_PUBLIC_SITE_URL || "https://orderlink-jdw2.onrender.com") + "/" + business.slug}</p>
+                    <LocationSettings businessId={business.id} country={business.country || ""} city={business.city || ""} serviceAreas={business.service_areas || []} businessType={business.business_type || "products"} />
                   </div>
                 ))}
               </div>
