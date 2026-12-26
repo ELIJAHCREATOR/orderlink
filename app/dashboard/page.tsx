@@ -11,7 +11,7 @@ export default async function DashboardPage() {
 
   const { data: businesses, error } = await supabase
     .from("businesses")
-    .select("id,name,slug,phone,created_at")
+    .select("id,name,slug,phone,country,currency,created_at")
     .eq("owner_id", user.id)
     .order("created_at", { ascending: true });
 
@@ -47,7 +47,7 @@ export default async function DashboardPage() {
                 {businesses.map((business) => (
                   <div key={business.id} className="rounded-2xl border border-[#EDE3D8] p-4">
                     <h3 className="font-black">{business.name}</h3>
-                    <p className="mt-1 text-sm text-[#746B62]">{business.phone || "No phone number added"}</p>
+                    <p className="mt-1 text-sm text-[#746B62]">{business.phone || "No phone number added"}</p><p className="mt-1 text-xs font-semibold text-[#8B8177]">{business.country || "Country not set"} · {business.currency || "NGN"}</p>
                     <a href={(process.env.NEXT_PUBLIC_SITE_URL || "https://orderlink-jdw2.onrender.com") + "/" + business.slug} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-bold text-[#073B20] hover:bg-[#1FBD5B]">Open your shop ↗</a>
                     <p className="mt-2 break-all text-xs text-[#8B8177]">{(process.env.NEXT_PUBLIC_SITE_URL || "https://orderlink-jdw2.onrender.com") + "/" + business.slug}</p>
                   </div>
