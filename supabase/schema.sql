@@ -81,7 +81,6 @@ drop policy if exists "Owners can view business orders" on public.orders;
 create policy "Owners can view business orders" on public.orders for select to authenticated using (exists (select 1 from public.businesses b where b.id = business_id and b.owner_id = auth.uid()));
 drop policy if exists "Anyone can place an order" on public.orders;
 create policy "Anyone can place an order" on public.orders for insert to anon, authenticated with check (exists (select 1 from public.businesses b where b.id = business_id));
-
 drop policy if exists "Owners can update business orders" on public.orders;
 create policy "Owners can update business orders" on public.orders for update to authenticated using (exists (select 1 from public.businesses b where b.id = business_id and b.owner_id = auth.uid())) with check (exists (select 1 from public.businesses b where b.id = business_id and b.owner_id = auth.uid()));
 
@@ -126,3 +125,9 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
+-- Table privileges are separate from RLS policies. These grants let the
+-- authenticated business owner manage products through the Supabase client.
+grant select on public.businesses to authenticated;
+grant select on public.products to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
