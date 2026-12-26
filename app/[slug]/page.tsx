@@ -10,7 +10,7 @@ export default async function BusinessStorefront({ params }: { params: Promise<{
 
   const { data: business, error: businessError } = await supabase
     .from("businesses")
-    .select("id,name,slug,phone,whatsapp_number,description,address")
+    .select("id,name,slug,phone,whatsapp_number,description,address,country,currency")
     .eq("slug", slug)
     .maybeSingle();
 
