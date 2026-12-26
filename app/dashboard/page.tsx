@@ -27,38 +27,46 @@ export default async function DashboardPage() {
         <h1 className="mt-2 text-3xl font-black tracking-tight text-[#25221F] sm:text-4xl">Your business workspace</h1>
         <p className="mt-2 text-sm text-[#746B62]">{user.email}</p>
 
-        <div className="mt-8 overflow-hidden rounded-3xl border border-[#EDE3D8] bg-white shadow-sm"><div className="border-b border-[#F1E9E1] bg-gradient-to-r from-[#FFF1E6] to-white px-6 py-5"><p className="text-xs font-black tracking-[.16em] text-[#D95D22]">YOUR STORE</p><h2 className="mt-1 text-xl font-black text-[#25221F]">Business details</h2></div><div className="p-6">
-          
-          {error ? (
-            <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-              <p className="font-semibold">We found a problem loading your business record.</p>
-              <p className="mt-1">Error code: {error.code || "Not provided"}</p>
-              <p className="mt-1 break-words">Message: {error.message}</p>
-              {error.details ? <p className="mt-1 break-words">Details: {error.details}</p> : null}
-              {error.hint ? <p className="mt-1 break-words">Hint: {error.hint}</p> : null}
-            </div>
-          ) : businesses?.length ? (
-            <div className="mt-4 space-y-3">
-              {businesses.map((business) => (
-                <div key={business.id} className="rounded-2xl border border-[#EDE3D8] p-4">
-                  <h3 className="font-black">{business.name}</h3>
-                  <p className="mt-1 text-sm text-[#746B62]">{business.phone || "No phone number added"}</p>
-                  <a href={(process.env.NEXT_PUBLIC_SITE_URL || "https://orderlink-jdw2.onrender.com") + "/" + business.slug} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-bold text-[#073B20] hover:bg-[#1FBD5B]">Open your shop ↗</a><p className="mt-2 break-all text-xs text-[#8B8177]">{(process.env.NEXT_PUBLIC_SITE_URL || "https://orderlink-jdw2.onrender.com") + "/" + business.slug}</p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-3 text-sm text-[#746B62]">Your account is signed in, but no business record is linked to this account yet.</p>
-          )}
+        <div className="mt-8 overflow-hidden rounded-3xl border border-[#EDE3D8] bg-white shadow-sm">
+          <div className="border-b border-[#F1E9E1] bg-gradient-to-r from-[#FFF1E6] to-white px-6 py-5">
+            <p className="text-xs font-black tracking-[.16em] text-[#D95D22]">YOUR STORE</p>
+            <h2 className="mt-1 text-xl font-black text-[#25221F]">Business details</h2>
+          </div>
+          <div className="p-6">
+            {error ? (
+              <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+                <p className="font-semibold">We found a problem loading your business record.</p>
+                <p className="mt-1">Error code: {error.code || "Not provided"}</p>
+                <p className="mt-1 break-words">Message: {error.message}</p>
+                {error.details ? <p className="mt-1 break-words">Details: {error.details}</p> : null}
+                {error.hint ? <p className="mt-1 break-words">Hint: {error.hint}</p> : null}
+              </div>
+            ) : businesses?.length ? (
+              <div className="mt-4 space-y-3">
+                {businesses.map((business) => (
+                  <div key={business.id} className="rounded-2xl border border-[#EDE3D8] p-4">
+                    <h3 className="font-black">{business.name}</h3>
+                    <p className="mt-1 text-sm text-[#746B62]">{business.phone || "No phone number added"}</p>
+                    <a href={(process.env.NEXT_PUBLIC_SITE_URL || "https://orderlink-jdw2.onrender.com") + "/" + business.slug} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-bold text-[#073B20] hover:bg-[#1FBD5B]">Open your shop ↗</a>
+                    <p className="mt-2 break-all text-xs text-[#8B8177]">{(process.env.NEXT_PUBLIC_SITE_URL || "https://orderlink-jdw2.onrender.com") + "/" + business.slug}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-[#746B62]">Your account is signed in, but no business record is linked to this account yet.</p>
+            )}
+          </div>
         </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Link href="/dashboard/products" className="group rounded-3xl border border-[#EDE3D8] bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-[#E96B2C] hover:shadow-md">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF1E6] text-xl">🛍️</div><h2 className="font-black text-[#25221F]">Products <span className="text-[#E96B2C]">→</span></h2>
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF1E6] text-xl">🛍️</div>
+            <h2 className="font-black text-[#25221F]">Products <span className="text-[#E96B2C]">→</span></h2>
             <p className="mt-2 text-sm leading-6 text-[#746B62]">Add products, set prices, update photos and manage availability.</p>
           </Link>
           <Link href="/dashboard/orders" className="rounded-3xl border border-[#EDE3D8] bg-white p-6 transition hover:border-[#E96B2C]">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E8F9EE] text-xl">📦</div><h2 className="font-black text-[#25221F]">Orders <span className="text-[#E96B2C]">→</span></h2>
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E8F9EE] text-xl">📦</div>
+            <h2 className="font-black text-[#25221F]">Orders <span className="text-[#E96B2C]">→</span></h2>
             <p className="mt-2 text-sm leading-6 text-[#746B62]">View customer orders, contact buyers and update order status.</p>
           </Link>
         </div>
