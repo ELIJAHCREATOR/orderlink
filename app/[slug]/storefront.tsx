@@ -68,7 +68,7 @@ export default function Storefront({ business, products, loadError }: { business
     const url = "https://wa.me/" + destination + "?text=" + encodeURIComponent(message);
     try {
       const supabase = createClient();
-      const { error } = await supabase.from("orders").insert({
+      const { data: savedOrder, error } = await supabase.from("orders").insert({
         business_id: business.id,
         customer_name: customerName.trim(),
         customer_phone: phone.trim(),
@@ -76,8 +76,10 @@ export default function Storefront({ business, products, loadError }: { business
         items: cartItems.map(p => ({ product_id: p.id, name: p.name, quantity: cart[p.id], unit_price: Number(p.price), line_total: Number(p.price) * cart[p.id] })),
         total,
         status: "pending"
-      });
+      }).select("id").single();
       if (error) throw error;
+      // Send a best-effort push alert to the shop owner; checkout still proceeds if push is unavailable.
+      if (savedOrder?.id) void fetch("/api/push/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: savedOrder.id }) }).catch(() => undefined);
       window.location.href = url;
     } catch (error) {
       setCheckoutError(error instanceof Error ? error.message : "We couldn't save your order. Please try again.");
