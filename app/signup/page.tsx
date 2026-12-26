@@ -12,6 +12,9 @@ export default function SignupPage() {
   const [businessName, setBusinessName] = useState("");
   const [phone, setPhone] = useState("");
   const [country, setCountry] = useState("Nigeria");
+  const [city, setCity] = useState("");
+  const [serviceAreas, setServiceAreas] = useState("");
+  const [businessType, setBusinessType] = useState("food");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -30,7 +33,7 @@ export default function SignupPage() {
         email,
         password,
         options: {
-          data: { full_name: fullName, business_name: businessName, phone, country, currency: currencyForCountry(country) },
+          data: { full_name: fullName, business_name: businessName, phone, country, currency: currencyForCountry(country), city, service_areas: serviceAreas.split(",").map((area) => area.trim()).filter(Boolean), business_type: businessType },
           emailRedirectTo: window.location.origin + "/dashboard",
         },
       });
@@ -70,6 +73,19 @@ export default function SignupPage() {
                 {AFRICAN_COUNTRIES.map(([name, currency]) => <option key={name} value={name}>{name} ({currency})</option>)}
               </select>
               <span className="mt-1 block text-xs font-normal text-[#8A8178]">Your shop will automatically use {currencyForCountry(country)}.</span>
+            </label>
+            <label className="block text-sm font-bold text-[#38332E]">Business type
+              <select required value={businessType} onChange={e => setBusinessType(e.target.value)} className="mt-2 w-full rounded-xl border border-[#E6DDD3] bg-white px-4 py-3 font-normal outline-none focus:border-[#E96B2C]">
+                <option value="food">Food & groceries (nearby customers)</option>
+                <option value="products">Other products (sell nationwide)</option>
+              </select>
+            </label>
+            <label className="block text-sm font-bold text-[#38332E]">Business city
+              <input required value={city} onChange={e => setCity(e.target.value)} className="mt-2 w-full rounded-xl border border-[#E6DDD3] px-4 py-3 font-normal outline-none focus:border-[#E96B2C]" placeholder="e.g. Accra" />
+            </label>
+            <label className="block text-sm font-bold text-[#38332E]">Areas you deliver to
+              <input value={serviceAreas} onChange={e => setServiceAreas(e.target.value)} className="mt-2 w-full rounded-xl border border-[#E6DDD3] px-4 py-3 font-normal outline-none focus:border-[#E96B2C]" placeholder="e.g. Osu, East Legon, Madina" />
+              <span className="mt-1 block text-xs font-normal text-[#8A8178]">Separate areas with commas. Leave blank if you only serve your city.</span>
             </label>
             <label className="block text-sm font-bold text-[#38332E]">WhatsApp number
               <input required value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" className="mt-2 w-full rounded-xl border border-[#E6DDD3] px-4 py-3 font-normal outline-none focus:border-[#E96B2C]" placeholder="Include country code" />
