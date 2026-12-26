@@ -15,7 +15,7 @@ type Product = {
 
 const emptyForm = { name: "", description: "", price: "", image_url: "", category: "" };
 
-export default function ProductsManager({ businessId, initialProducts }: { businessId: string; initialProducts: Product[] }) {
+export default function ProductsManager({ businessId, currency, initialProducts }: { businessId: string; currency: string; initialProducts: Product[] }) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -137,7 +137,7 @@ export default function ProductsManager({ businessId, initialProducts }: { busin
           <label className="block text-sm font-bold text-[#514940]">Product name *
             <input required value={form.name} onChange={(e) => updateField("name", e.target.value)} placeholder="e.g. Jollof rice" className="mt-1.5 w-full rounded-xl border border-[#E6DDD3] bg-white px-3 py-3 font-normal outline-none focus:border-[#E96B2C]" />
           </label>
-          <label className="block text-sm font-bold text-[#514940]">Price *
+          <label className="block text-sm font-bold text-[#514940]">Price ({currency}) *
             <input required type="number" min="0" step="0.01" value={form.price} onChange={(e) => updateField("price", e.target.value)} placeholder="e.g. 25.00" className="mt-1.5 w-full rounded-xl border border-[#E6DDD3] bg-white px-3 py-3 font-normal outline-none focus:border-[#E96B2C]" />
           </label>
           <label className="block text-sm font-bold text-[#514940]">Category
@@ -179,7 +179,7 @@ export default function ProductsManager({ businessId, initialProducts }: { busin
                 {product.image_url ? <img src={product.image_url} alt={product.name} className="h-20 w-20 rounded-xl object-cover" /> : <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#FFF3E8] text-xs font-bold text-[#B65A2A]">No photo</div>}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div><h3 className="font-black text-[#25221F]">{product.name}</h3><p className="text-sm font-bold text-[#E96B2C]">{Number(product.price).toFixed(2)}</p></div>
+                    <div><h3 className="font-black text-[#25221F]">{product.name}</h3><p className="text-sm font-bold text-[#E96B2C]">{new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(product.price))}</p></div>
                     <span className={product.is_available ? "rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-700" : "rounded-full bg-stone-100 px-2.5 py-1 text-xs font-bold text-stone-600"}>{product.is_available ? "Available" : "Unavailable"}</span>
                   </div>
                   {product.category ? <p className="mt-1 text-xs text-[#8B8177]">{product.category}</p> : null}
