@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import SignOutButton from "./sign-out-button";
 import LocationSettings from "./location-settings";
+import PushNotifications from "@/components/push-notifications";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -52,6 +53,7 @@ export default async function DashboardPage() {
                     <a href={(process.env.NEXT_PUBLIC_SITE_URL || "https://orderlink-jdw2.onrender.com") + "/" + business.slug} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-bold text-[#073B20] hover:bg-[#1FBD5B]">Open your shop ↗</a>
                     <p className="mt-2 break-all text-xs text-[#8B8177]">{(process.env.NEXT_PUBLIC_SITE_URL || "https://orderlink-jdw2.onrender.com") + "/" + business.slug}</p>
                     <LocationSettings businessId={business.id} country={business.country || ""} city={business.city || ""} serviceAreas={business.service_areas || []} businessType={business.business_type || "products"} />
+                    <PushNotifications businessId={business.id} />
                   </div>
                 ))}
               </div>
