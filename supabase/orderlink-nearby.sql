@@ -51,7 +51,7 @@ begin
   selected_type := case when new.raw_user_meta_data ->> 'business_type' = 'food' then 'food' else 'products' end;
   selected_city := nullif(trim(new.raw_user_meta_data ->> 'city'), '');
   select coalesce(array_agg(trim(value)), '{}'::text[]) into selected_areas
-    from jsonb_array_elements_text(coalesce(new.raw_user_meta_data -> 'service_areas', '[]'::jsonb)) as value;
+    from jsonb_array_elements_text(coalesce(new.raw_user_meta_data -> 'service_areas', '[]'::jsonb)) as areas(area);
 
   insert into public.profiles (id, full_name, phone)
   values (new.id, new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'phone');
