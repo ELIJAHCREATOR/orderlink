@@ -57,10 +57,10 @@ export default async function DashboardPage() {
             <h2 className="font-black text-[#25221F]">Products <span className="text-[#E96B2C]">→</span></h2>
             <p className="mt-2 text-sm leading-6 text-[#746B62]">Add products, set prices, update photos and manage availability.</p>
           </Link>
-          <div className="rounded-3xl border border-[#EDE3D8] bg-white p-6">
-            <h2 className="font-black">Orders</h2>
-            <p className="mt-2 text-sm leading-6 text-[#746B62]">Customer orders will appear here after storefront ordering is connected.</p>
-          </div>
+          <Link href="/dashboard/orders" className="rounded-3xl border border-[#EDE3D8] bg-white p-6 transition hover:border-[#E96B2C]">
+            <h2 className="font-black text-[#25221F]">Orders <span className="text-[#E96B2C]">→</span></h2>
+            <p className="mt-2 text-sm leading-6 text-[#746B62]">View customer orders, contact buyers and update order status.</p>
+          </Link>
         </div>
       </section>
     </main>
