@@ -20,6 +20,7 @@ export default function ProductsManager({ businessId, initialProducts }: { busin
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
 
   function updateField(field: keyof typeof emptyForm, value: string) {
@@ -29,6 +30,42 @@ export default function ProductsManager({ businessId, initialProducts }: { busin
   function resetForm() {
     setForm(emptyForm);
     setEditingId(null);
+  }
+
+  async function uploadImage(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setMessage("");
+    if (!file.type.startsWith("image/")) {
+      setMessage("Choose an image file.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage("Image must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    setUploading(true);
+    const supabase = createClient();
+    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const filePath = `${businessId}/${crypto.randomUUID()}.${extension}`;
+    const { error } = await supabase.storage.from("product-images").upload(filePath, file, {
+      cacheControl: "3600",
+      upsert: false,
+      contentType: file.type,
+    });
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      const { data } = supabase.storage.from("product-images").getPublicUrl(filePath);
+      updateField("image_url", data.publicUrl);
+      setMessage("Image uploaded. Save the product to keep it.");
+    }
+    setUploading(false);
+    event.target.value = "";
   }
 
   async function saveProduct(event: React.FormEvent<HTMLFormElement>) {
@@ -79,7 +116,7 @@ export default function ProductsManager({ businessId, initialProducts }: { busin
     const supabase = createClient();
     const result = await supabase.from("products").update({ is_available: !product.is_available }).eq("id", product.id).eq("business_id", businessId);
     if (result.error) setMessage(result.error.message);
-    else setProducts((current) => current.map((item) => item.id === product.id ? { ...item, is_available: !item.is_available } : item));
+    else setProducts((current) => current.map((item) => item.id === product.id ? { ...item, is_available: !product.is_available } : item));
   }
 
   async function deleteProduct(product: Product) {
@@ -107,16 +144,20 @@ export default function ProductsManager({ businessId, initialProducts }: { busin
             <input value={form.category} onChange={(e) => updateField("category", e.target.value)} placeholder="e.g. Meals, Drinks" className="mt-1.5 w-full rounded-xl border border-[#E6DDD3] bg-white px-3 py-3 font-normal outline-none focus:border-[#E96B2C]" />
           </label>
           <label className="block text-sm font-bold text-[#514940]">Description
-            <textarea rows={3} value={form.description} onChange={(e) => updateField("description", e.target.value)} placeholder="Describe this product" className="mt-1.5 w-full rounded-xl border border-[#E6DDD3] bg-white px-3 py-3 font-normal outline-none focus:border-[#E96B2C]" />
+            <textarea rows={3} value={form.description} onChange={(e) => updateField("description", e.target.value)} placeholder="Describe this product" className="mt-1.5 w-full rounded-xl border border-[#E6DDD3] bg-white px-3 py-3 font-normal outline-none focus:border-[#E96B2B]" />
           </label>
-          <label className="block text-sm font-bold text-[#514940]">Product image URL
-            <input type="url" value={form.image_url} onChange={(e) => updateField("image_url", e.target.value)} placeholder="https://..." className="mt-1.5 w-full rounded-xl border border-[#E6DDD3] bg-white px-3 py-3 font-normal outline-none focus:border-[#E96B2C]" />
-            <span className="mt-1 block text-xs font-normal text-[#8B8177]">For now, paste a link to an image. Direct photo uploads are a later step.</span>
-          </label>
+          <div>
+            <label className="block text-sm font-bold text-[#514940]">Product photo
+              <input type="file" accept="image/*" onChange={uploadImage} disabled={uploading} className="mt-1.5 block w-full rounded-xl border border-[#E6DDD3] bg-white px-3 py-3 text-sm font-normal file:mr-3 file:rounded-full file:border-0 file:bg-[#FFF3E8] file:px-3 file:py-2 file:font-bold file:text-[#B65325]" />
+            </label>
+            <p className="mt-1 text-xs text-[#8B8177]">Choose a photo from your phone. JPG, PNG or WebP; maximum 5 MB.</p>
+            {uploading ? <p className="mt-2 text-sm font-semibold text-[#B65325]">Uploading photo...</p> : null}
+            {form.image_url ? <div className="mt-3 flex items-center gap-3"><img src={form.image_url} alt="Product preview" className="h-20 w-20 rounded-xl border border-[#EDE3D8] object-cover" /><button type="button" onClick={() => updateField("image_url", "")} className="text-sm font-bold text-red-600">Remove photo</button></div> : null}
+          </div>
         </div>
         {message ? <p role="status" className="mt-4 rounded-xl bg-[#FFF3E8] p-3 text-sm text-[#8A431E]">{message}</p> : null}
         <div className="mt-5 flex flex-wrap gap-2">
-          <button disabled={busy} className="rounded-full bg-[#E96B2C] px-5 py-3 text-sm font-black text-white disabled:opacity-60">{busy ? "Saving..." : editingId ? "Save changes" : "Add product"}</button>
+          <button disabled={busy || uploading} className="rounded-full bg-[#E96B2C] px-5 py-3 text-sm font-black text-white disabled:opacity-60">{busy ? "Saving..." : editingId ? "Save changes" : "Add product"}</button>
           {editingId ? <button type="button" onClick={resetForm} className="rounded-full border border-[#E6DDD3] px-5 py-3 text-sm font-bold text-[#514940]">Cancel</button> : null}
         </div>
       </form>
