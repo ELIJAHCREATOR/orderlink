@@ -1,2 +1,3 @@
 OrderLink Android build with launcher icon enabled.
 Build revision: 2026-12-27-1
+Public APK release enabled
