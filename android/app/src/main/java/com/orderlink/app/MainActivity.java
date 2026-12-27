@@ -7,11 +7,15 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+
+import com.google.firebase.messaging.FirebaseMessaging;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://orderlink-jdw2.onrender.com";
@@ -25,7 +29,6 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         setContentView(webView);
-
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -34,13 +37,13 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
 
+        webView.addJavascriptInterface(new AndroidBridge(), "OrderLinkAndroid");
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleUrl(request.getUrl().toString());
             }
-
             @SuppressWarnings("deprecation")
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
@@ -48,20 +51,33 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState);
-        } else {
-            webView.loadUrl(HOME_URL);
+        if (savedInstanceState != null) webView.restoreState(savedInstanceState);
+        else webView.loadUrl(HOME_URL);
+    }
+
+    private class AndroidBridge {
+        @JavascriptInterface
+        public void requestFcmToken() {
+            FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                if (!task.isSuccessful() || task.getResult() == null || webView == null) return;
+                String token = task.getResult();
+                String quotedToken = JSONObject.quote(token);
+                runOnUiThread(() -> {
+                    if (webView != null) {
+                        webView.evaluateJavascript(
+                            "window.dispatchEvent(new CustomEvent('orderlink-fcm-token',{detail:" + quotedToken + "}));",
+                            null
+                        );
+                    }
+                });
+            });
         }
     }
 
     private void requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= 33 &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(
-                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                    NOTIFICATION_PERMISSION_REQUEST
-            );
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
         }
     }
 
@@ -69,31 +85,20 @@ public class MainActivity extends Activity {
         Uri uri = Uri.parse(url);
         String scheme = uri.getScheme() == null ? "" : uri.getScheme();
         String host = uri.getHost() == null ? "" : uri.getHost();
-
         if ((scheme.equals("https") || scheme.equals("http")) &&
-                (host.equals("orderlink-jdw2.onrender.com") || host.endsWith(".supabase.co"))) {
-            return false;
-        }
-
+                (host.equals("orderlink-jdw2.onrender.com") || host.endsWith(".supabase.co"))) return false;
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-            startActivity(intent);
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (Exception ignored) {
-            if (scheme.equals("https") || scheme.equals("http")) {
-                Intent browser = new Intent(Intent.ACTION_VIEW, uri);
-                startActivity(browser);
-            }
+            if (scheme.equals("https") || scheme.equals("http")) startActivity(new Intent(Intent.ACTION_VIEW, uri));
         }
         return true;
     }
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
     }
 
     @Override
